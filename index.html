@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CyberBank Hack Terminal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: 'Courier New', monospace;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,255,0,0.03),
+      rgba(0,255,0,0.03) 1px,
+      transparent 1px,
+      transparent 2px
+    ),
+    radial-gradient(circle at top, #02110a, #000);
+  color:#00ff9c;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+header{
+  background:black;
+  padding:20px;
+  border-bottom:2px solid #00ff9c;
+  box-shadow:0 0 20px #00ff9c;
+  position:relative;
+}
+header h1{
+  color:#00ff9c;
+  letter-spacing:4px;
+  text-shadow:0 0 8px #00ff9c;
+}
+header p{
+  color:#0f0;
+  font-size:12px;
+  opacity:0.8;
+}
+
+.matrix-bg{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  opacity:0.1;
+  z-index:1;
+}
+
+.container{max-width:1100px;margin:auto;padding:30px;position:relative;z-index:2}
+.card{
+  background:rgba(0,255,156,0.05);
+  border:1px solid #00ff9c;
+  padding:20px;
+  border-radius:6px;
+  margin-bottom:15px;
+  cursor:pointer;
+  transition:0.2s;
+  box-shadow:0 0 10px rgba(0,255,156,0.2);
+}
+.card:hover{
+  background:rgba(0,255,156,0.12);
+  box-shadow:0 0 25px rgba(0,255,156,0.7);
+  transform:scale(1.02);
+}
+
+#sim{display:none}
+.terminal-box{
+  background:rgba(0,0,0,0.95);
+  border:1px solid #00ff9c;
+  padding:20px;
+  border-radius:8px;
+  box-shadow:0 0 25px rgba(0,255,156,0.4);
+}
+
+#terminal{
+  font-family: 'Courier New', monospace;
+  color:#00ff9c;
+  font-size:14px;
+  max-height:400px;
+  overflow-y:auto;
+  margin-bottom:15px;
+}
+
+.line{margin:4px 0}
+.line.error{color:#ff5252}
+.line.success{color:#0f0}
+.line.warning{color:#ffb300}
+.line.info{color:#00e5ff}
+
+.prompt{
+  display:flex;
+  align-items:center;
+  margin-top:10px;
+}
+.prompt-text{
+  color:#0f0;
+  margin-right:8px;
+}
+#commandInput{
+  flex:1;
+  background:transparent;
+  border:none;
+  color:#00ff9c;
+  font-family:'Courier New',monospace;
+  font-size:14px;
+  outline:none;
+}
+#commandInput::placeholder{
+  color:#00ff9c;
+  opacity:0.3;
+}
+
+.cursor{
+  display:inline-block;
+  width:8px;
+  height:16px;
+  background:#00ff9c;
+  animation:blink 1s infinite;
+  margin-left:2px;
+}
+
+@keyframes blink{
+  50%{opacity:0;}
+}
+
+.progress-bar{
+  width:100%;
+  height:20px;
+  background:rgba(0,255,156,0.1);
+  border:1px solid #00ff9c;
+  margin:10px 0;
+  position:relative;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg, #00ff9c, #0f0);
+  width:0%;
+  transition:width 0.3s;
+  box-shadow:0 0 10px #0f0;
+}
+
+.ascii-art{
+  color:#00ff9c;
+  font-size:10px;
+  line-height:1;
+  opacity:0.7;
+  margin:10px 0;
+}
+
+.warning{color:#ffb300;font-size:13px;margin-top:10px}
+
+#transferPanel{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle,#020617,#000);
+  justify-content:center;
+  align-items:center;
+  z-index:500;
+}
+.transferBox{
+  background:black;
+  padding:35px;
+  border-radius:12px;
+  border:1px solid #00ff9c;
+  box-shadow:0 0 50px #00ff9c;
+  text-align:center;
+}
+
+.transferBox input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  background:black;
+  border:1px solid #00e5ff;
+  color:#00e5ff;
+  font-family:Courier New;
+}
+
+button{
+  margin-top:10px;padding:10px 18px;
+  background:#00e5ff;border:none;
+  font-weight:bold;cursor:pointer;
+  color:#000;
+  transition:0.2s;
+}
+button:hover{
+  background:#0f0;
+  box-shadow:0 0 15px #0f0;
+}
+
+.successAlert{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.95);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  color:#0f0;
+  font-family:Courier New;
+  opacity:0;
+  transform:scale(.8);
+  transition:.4s;
+  z-index:9999;
+}
+.successAlert.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+.glitch{
+  animation:glitch 0.3s infinite;
+}
+
+@keyframes glitch{
+  0%{transform:translate(0)}
+  20%{transform:translate(-2px, 2px)}
+  40%{transform:translate(-2px, -2px)}
+  60%{transform:translate(2px, 2px)}
+  80%{transform:translate(2px, -2px)}
+  100%{transform:translate(0)}
+}
+</style>
+</head>
+
+<body>
+
+<canvas class="matrix-bg" id="matrix"></canvas>
+
+<header>
+  <h1>◢ CYBERBANK HACK TERMINAL ◣</h1>
+  <p>UNAUTHORIZED ACCESS · DECRYPTION MODE · STEALTH ENABLED</p>
+</header>
+
+<div class="container">
+
+<div id="banks">
+  <h2>⚡ SELECT TARGET SYSTEM</h2><br>
+  <div class="card" onclick="startSim('NeoTrust Bank')">
+    <div>🎯 TARGET: NeoTrust Bank</div>
+    <div style="font-size:12px;color:#0f0;margin-top:5px">SECURITY LEVEL: MEDIUM · BALANCE: ₡5,200</div>
+  </div>
+  <div class="card" onclick="startSim('Quantum Vault')">
+    <div>🎯 TARGET: Quantum Vault</div>
+    <div style="font-size:12px;color:#0f0;margin-top:5px">SECURITY LEVEL: HIGH · BALANCE: ₡6,800</div>
+  </div>
+  <div class="warning">⚠ EDUCATIONAL SIMULATION · NO REAL SYSTEMS AFFECTED</div>
+</div>
+
+<div id="sim">
+  <h2>⚡ HACK TERMINAL ACTIVE</h2>
+
+  <div class="terminal-box">
+    <div id="clock" style="color:#ffb300;font-family:Courier New;font-size:13px;margin-bottom:8px">
+      ⏱ SYSTEM TIME: -- sec · STEALTH: ACTIVE
+    </div>
+
+    <div id="terminal"></div>
+
+    <div class="prompt" id="promptBox" style="display:none">
+      <span class="prompt-text">root@cyberbank:~#</span>
+      <input type="text" id="commandInput" placeholder="type command..." autocomplete="off">
+      <span class="cursor"></span>
+    </div>
+  </div>
+</div>
+
+<div id="transferPanel">
+  <div class="transferBox">
+    <h2>💰 ACCOUNT ACCESS GRANTED</h2>
+    <div class="ascii-art">
+    ╔═══════════════════════╗
+    ║   FUNDS UNLOCKED     ║
+    ╚═══════════════════════╝
+    </div>
+
+    <p id="balanceText" style="margin:10px 0;color:#0f0;font-family:Courier New;font-size:18px">
+      Available Balance: ₡ 0
+    </p>
+
+    <input id="amount" type="number" placeholder="Enter transfer amount (₡)">
+    
+    <button onclick="transfer()">⚡ EXECUTE TRANSFER</button>
+  </div>
+</div>
+
+</div>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+  <source src="audio.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Sound Effects -->
+<audio id="gate0Sound" src="gate0.mp3"></audio>
+<audio id="gate1Sound" src="gate1.mp3"></audio>
+<audio id="gate2Sound" src="gate2.mp3"></audio>
+<audio id="gate3Sound" src="gate3.mp3"></audio>
+<audio id="amountSound" src="amount.mp3"></audio>
+<audio id="errorSound" src="error.mp3"></audio>
+
+<script>
+// Matrix rain effect
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const chars = '01アイウエオカキクケコサシスセソタチツテト';
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  ctx.fillStyle = '#0F0';
+  ctx.font = fontSize + 'px monospace';
+  
+  for (let i = 0; i < drops.length; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  }
+}
+
+setInterval(drawMatrix, 35);
+
+// Main game logic
+let simActive = false;
+let gateActive = false;
+let currentGate = 0;
+
+const term = document.getElementById("terminal");
+const promptBox = document.getElementById("promptBox");
+const commandInput = document.getElementById("commandInput");
+
+let sim = {
+  seed: Math.floor(Math.random()*40)+20,
+  errors: 0,
+  balance: Math.floor(Math.random()*4000)+3000,
+  authIP: '',
+  targetBank: ''
+};
+
+function resetSim(){
+  if(bgMusic){
+    bgMusic.pause();
+    bgMusic.currentTime = 0;
+  }
+
+  simActive = false;
+  gateActive = false;
+  currentGate = 0;
+
+  sim = {
+    seed: Math.floor(Math.random()*40)+20,
+    errors: 0,
+    balance: Math.floor(Math.random()*4000)+3000,
+    authIP: '',
+    targetBank: ''
+  };
+
+  term.innerHTML = "";
+  commandInput.value = "";
+  promptBox.style.display = "none";
+
+  document.getElementById("transferPanel").style.display = "none";
+  document.getElementById("sim").style.display = "none";
+  document.querySelectorAll(".successAlert").forEach(e => e.remove());
+  document.getElementById("banks").style.display = "block";
+}
+
+const clock = document.getElementById("clock");
+setInterval(() => {
+  clock.textContent = `⏱ SYSTEM TIME: ${new Date().getSeconds()} sec · STEALTH: ${simActive ? 'ACTIVE' : 'IDLE'}`;
+}, 1000);
+
+function log(text, className = ''){
+  const line = document.createElement("div");
+  line.className = 'line ' + className;
+  term.appendChild(line);
+
+  let i = 0;
+  const interval = setInterval(() => {
+    line.textContent += text[i];
+    i++;
+    term.scrollTop = term.scrollHeight;
+    if(i >= text.length) clearInterval(interval);
+  }, 8);
+}
+
+function logInstant(text, className = ''){
+  const line = document.createElement("div");
+  line.className = 'line ' + className;
+  line.textContent = text;
+  term.appendChild(line);
+  term.scrollTop = term.scrollHeight;
+}
+
+function showProgress(label, duration){
+  return new Promise(resolve => {
+    logInstant(`[${label}] `, 'info');
+    const progressDiv = document.createElement('div');
+    progressDiv.className = 'progress-bar';
+    progressDiv.innerHTML = '<div class="progress-fill"></div>';
+    term.appendChild(progressDiv);
+    
+    const fill = progressDiv.querySelector('.progress-fill');
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += 5;
+      fill.style.width = progress + '%';
+      if(progress >= 100){
+        clearInterval(interval);
+        setTimeout(() => {
+          logInstant('✓ COMPLETE', 'success');
+          resolve();
+        }, 200);
+      }
+    }, duration / 20);
+  });
+}
+
+function startSim(bank){
+  if(bgMusic){
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+  }
+
+  simActive = true;
+  gateActive = false;
+  currentGate = 0;
+  sim.targetBank = bank;
+
+  sim.authIP = `192.168.${Math.floor(Math.random()*10)}.${Math.floor(Math.random()*255)}`;
+
+  document.getElementById("banks").style.display = "none";
+  document.getElementById("sim").style.display = "block";
+
+  term.innerHTML = "";
+  sim.errors = 0;
+  sim.seed = Math.floor(Math.random()*40) + 20;
+
+  logInstant("════════════════════════════════════════", 'success');
+  log("⚡ INITIALIZING HACK SEQUENCE...", 'success');
+  logInstant("════════════════════════════════════════", 'success');
+  
+  setTimeout(() => {
+    log(`► TARGET SYSTEM: ${bank}`, 'info');
+    log(`► SECURITY PROTOCOL: AES-256`, 'info');
+    log(`► FIREWALL STATUS: ACTIVE`, 'warning');
+    log(`► TRACE PROTECTION: ENABLED`, 'success');
+  }, 500);
+
+  setTimeout(() => {
+    if(simActive) initGate0();
+  }, 2000);
+}
+
+async function initGate0(){
+  logInstant("\n╔══════════════════════════════════╗", 'success');
+  logInstant("║   [GATE 0] SESSION ANALYZER      ║", 'success');
+  logInstant("╚══════════════════════════════════╝", 'success');
+  
+  await showProgress('SCANNING SESSION LOGS', 1500);
+  
+  log("\n[LOG ANALYSIS]", 'info');
+  logInstant("10:01:45 → AUTH_FAIL (pwd_error)", 'error');
+  logInstant("10:02:12 → AUTH_FAIL (pwd_error)", 'error');
+  logInstant("10:03:37 → AUTH_SUCCESS (token_valid)", 'success');
+  logInstant("10:05:02 → SESSION_END (reason=?)", 'warning');
+  
+  log("\n💡 HINT: Analyze why session ended", 'info');
+  logInstant("Available exploits:", 'info');
+  logInstant("  1. wrong-password", '');
+  logInstant("  2. token-reuse", '');
+  logInstant("  3. session-timeout", '');
+  logInstant("  4. ip-blocked", '');
+  
+  waitForCommand('exploit', '3', gate0Success, 'session-timeout');
+}
+
+async function gate0Success(){
+  playSound('gate0Sound');
+  logInstant("\n✓ EXPLOIT SUCCESSFUL!", 'success');
+  logInstant("✓ SESSION WEAKNESS IDENTIFIED", 'success');
+  
+  currentGate = 1;
+  setTimeout(initGate1, 1000);
+}
+
+async function initGate1(){
+  logInstant("\n╔══════════════════════════════════╗", 'success');
+  logInstant("║   [GATE 1] PATTERN DECRYPTOR     ║", 'success');
+  logInstant("╚══════════════════════════════════╝", 'success');
+  
+  await showProgress('ANALYZING ENCRYPTION PATTERN', 1500);
+  
+  const a = sim.seed;
+  log("\n[SEQUENCE DETECTED]", 'info');
+  logInstant(`X = ${a}`, 'warning');
+  logInstant(`Y = ${a*2}`, 'warning');
+  logInstant(`Z = ${a*4-3}`, 'warning');
+  logInstant(`NEXT = ???`, 'error');
+  
+  const answer = a*8-7;
+  log(`\n💡 HINT: Calculate next value in sequence`, 'info');
+  
+  waitForCommand('decrypt', answer, gate1Success);
+}
+
+async function gate1Success(){
+  playSound('gate1Sound');
+  logInstant("\n✓ PATTERN DECRYPTED!", 'success');
+  logInstant("✓ ENCRYPTION KEY FRAGMENT OBTAINED", 'success');
+  
+  currentGate = 2;
+  setTimeout(initGate2, 1000);
+}
+
+async function initGate2(){
+  logInstant("\n╔══════════════════════════════════╗", 'success');
+  logInstant("║   [GATE 2] INTEGRITY BYPASS      ║", 'success');
+  logInstant("╚══════════════════════════════════╝", 'success');
+  
+  await showProgress('CALCULATING BYPASS KEY', 1500);
+  
+  const key = sim.seed + sim.errors;
+  log("\n[INTEGRITY CHECK DETECTED]", 'warning');
+  logInstant(`SEED_VALUE = ${sim.seed}`, 'info');
+  logInstant(`ERROR_COUNT = ${sim.errors}`, 'info');
+  logInstant(`BYPASS_KEY = SEED + ERRORS = ???`, 'error');
+  
+  log(`\n💡 HINT: Calculate integrity bypass key`, 'info');
+  
+  waitForCommand('bypass', key, gate2Success);
+}
+
+async function gate2Success(){
+  playSound('gate2Sound');
+  logInstant("\n✓ INTEGRITY CHECK BYPASSED!", 'success');
+  logInstant("✓ SYSTEM DEFENSES WEAKENING", 'success');
+  
+  currentGate = 3;
+  setTimeout(initGate3, 1000);
+}
+
+async function initGate3(){
+  logInstant("\n╔══════════════════════════════════╗", 'success');
+  logInstant("║   [GATE 3] IP SPOOFER            ║", 'success');
+  logInstant("╚══════════════════════════════════╝", 'success');
+  
+  await showProgress('INTERCEPTING NETWORK TRAFFIC', 1500);
+  
+  log("\n[AUTHORIZED IP DETECTED]", 'warning');
+  logInstant(`Last trusted connection: ${sim.authIP}`, 'info');
+  logInstant(`Current IP: 203.45.67.89 [UNTRUSTED]`, 'error');
+  
+  log(`\n💡 HINT: Spoof IP to match trusted address`, 'info');
+  
+  waitForCommand('spoof', sim.authIP, gate3Success);
+}
+
+async function gate3Success(){
+  playSound('gate3Sound');
+  logInstant("\n✓ IP SUCCESSFULLY SPOOFED!", 'success');
+  logInstant("✓ FIREWALL BYPASSED", 'success');
+  
+  setTimeout(unlockFunds, 1000);
+}
+
+async function unlockFunds(){
+  logInstant("\n════════════════════════════════════════", 'success');
+  await showProgress('ACCESSING VAULT', 2000);
+  
+  logInstant("\n🎉 HACK COMPLETE! VAULT UNLOCKED!", 'success');
+  logInstant(`💰 FUNDS AVAILABLE: ₡${sim.balance}`, 'success');
+  logInstant("════════════════════════════════════════", 'success');
+  
+  promptBox.style.display = "none";
+  
+  document.getElementById("balanceText").textContent = `Available Balance: ₡ ${sim.balance}`;
+  document.getElementById("transferPanel").style.display = "flex";
+}
+
+function waitForCommand(expectedCmd, expectedValue, successCallback, altValue = null){
+  gateActive = true;
+  promptBox.style.display = "flex";
+  commandInput.value = "";
+  commandInput.focus();
+  
+  commandInput.onkeydown = (e) => {
+    if(e.key === 'Enter' && gateActive){
+      const input = commandInput.value.trim();
+      processCommand(input, expectedCmd, expectedValue, successCallback, altValue);
+    }
+  };
+}
+
+function processCommand(input, expectedCmd, expectedValue, successCallback, altValue){
+  gateActive = false;
+  logInstant(`\nroot@cyberbank:~# ${input}`, '');
+  
+  const parts = input.split(' ');
+  const cmd = parts[0].toLowerCase();
+  const value = parts.slice(1).join(' ');
+  
+  let isCorrect = false;
+  
+  if(cmd === expectedCmd){
+    if(typeof expectedValue === 'number'){
+      isCorrect = parseInt(value) === expectedValue;
+    } else {
+      isCorrect = value === expectedValue || (altValue && value === altValue);
+    }
+  }
+  
+  if(isCorrect){
+    successCallback();
+  } else {
+    playSound('errorSound');
+    sim.errors++;
+    logInstant(`✗ ACCESS DENIED - INVALID COMMAND`, 'error');
+    logInstant(`✗ SYSTEM ALERT TRIGGERED [ERR:${sim.errors}]`, 'error');
+    logInstant(`✗ RESTARTING HACK SEQUENCE...`, 'warning');
+    
+    setTimeout(() => {
+      term.innerHTML = "";
+      initGate0();
+    }, 1500);
+  }
+}
+
+function transfer(){
+  const amt = parseInt(document.getElementById("amount").value);
+
+  if(!amt || amt <= 0){
+    alert("⚠ Please enter a valid amount");
+    playSound('errorSound');
+    return;
+  }
+
+  if(amt > sim.balance){
+    alert("❌ Insufficient balance");
+    playSound('errorSound');
+    return;
+  }
+
+  sim.balance -= amt;
+  document.getElementById("balanceText").textContent = `Available Balance: ₡ ${sim.balance}`;
+  document.getElementById("amount").value = "";
+
+  playSound('amountSound');
+  showSuccessAlert(amt);
+}
+
+function showSuccessAlert(amt){
+  const box = document.createElement("div");
+  box.className = "successAlert";
+
+  box.innerHTML = `
+    <div class="ascii-art" style="font-size:16px;opacity:1">
+    ╔═══════════════════════════════╗
+    ║  TRANSFER SUCCESSFUL         ║
+    ╚═══════════════════════════════╝
+    </div>
+    <h1 style="margin:20px 0;font-size:32px">✅ ₡${amt}</h1>
+    <p style="color:#0f0">Funds transferred to secure wallet</p>
+    <p style="color:#00e5ff;margin-top:10px;font-size:12px">Returning to terminal...</p>
+  `;
+
+  document.body.appendChild(box);
+  setTimeout(() => box.classList.add("show"), 50);
+
+  setTimeout(() => {
+    box.classList.remove("show");
+    setTimeout(() => {
+      box.remove();
+      resetSim();
+    }, 400);
+  }, 2500);
+}
+
+const bgMusic = document.getElementById("bgMusic");
+if(bgMusic){
+  bgMusic.volume = 0.4;
+}
+
+function playSound(soundId){
+  const sound = document.getElementById(soundId);
+  if(sound){
+    sound.currentTime = 0;
+    sound.volume = 0.5;
+    sound.play().catch(() => {});
+  }
+}
+</script>
+</body>
+</html>
